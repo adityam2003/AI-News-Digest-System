@@ -1,84 +1,209 @@
 # Agentic AI News Aggregator & Research Assistant
 
-Collect public news by topic, generate article summaries and multi-article digests, and ask research questions with numbered source citations. The Streamlit dashboard talks to FastAPI over REST. The index and embeddings run locally, and Groq generates summaries, tool calls, and answers.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Database-orange?style=flat-square)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Active-success?style=flat-square)
 
-## Setup
+## Overview
 
-Use Python 3.11 or newer. Native arm64 Python 3.12 was used for verification on macOS. MiniLM runs on the CPU and downloads its weights from Hugging Face on first use.
+An Agentic AI-powered news aggregation and research assistant designed to automate news discovery, summarization, relevance-based ranking, and context-grounded question answering.
+
+The application combines Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), and multi-step agentic workflows to help users discover, understand, and research news across multiple sources.
+
+## Key Features
+
+### News Aggregation
+
+- Dynamic news retrieval from multiple RSS feeds.
+- Topic-based article discovery.
+- Article processing, cleaning, and deduplication.
+- Relevance and recency-based article ranking.
+
+### AI-Powered Summarization
+
+- Automated news summarization using LLMs.
+- Extraction of key information from article content.
+- Concise and context-aware news digests.
+
+### Agentic AI
+
+- LLM-powered agents using LangChain.
+- Tool calling for dynamic information retrieval.
+- Multi-step workflow orchestration using LangGraph.
+- Conditional routing between fresh news retrieval and existing knowledge.
+
+### Retrieval-Augmented Generation (RAG)
+
+- Document processing and text chunking.
+- Vector embedding generation.
+- Persistent vector storage using ChromaDB.
+- Semantic search and metadata-based retrieval.
+- Context-grounded responses with source citations.
+
+### Research Assistant
+
+- Natural language question answering.
+- Information retrieval across multiple articles.
+- Context-aware responses supported by original news sources.
+
+### Backend Services
+
+- RESTful API development using FastAPI.
+- Request and response validation using Pydantic.
+- Modular architecture for ingestion, retrieval, and AI workflows.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Generative AI | LangChain, LangGraph, Groq API |
+| AI Techniques | Agentic AI, RAG, Prompt Engineering, Tool Calling |
+| Embeddings | Sentence Transformers (all-MiniLM-L6-v2) |
+| Vector Database | ChromaDB |
+| Backend | FastAPI, Pydantic |
+| News Retrieval | Feedparser, RSS Feeds |
+| Frontend | Streamlit |
+
+## Application Workflow
+
+1. The user provides a news topic or research query.
+2. The agent determines whether fresh information is required.
+3. Relevant articles are fetched from RSS feeds or retrieved from ChromaDB.
+4. Newly collected articles are cleaned, processed, and chunked.
+5. Embeddings are generated and stored in the vector database.
+6. Relevant documents are retrieved through semantic search.
+7. The LLM generates a context-grounded response with source references.
+
+For a detailed explanation of the system architecture, ranking mechanism, and agentic workflows, refer to [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## News Sources
+
+The application retrieves news from publicly accessible RSS feeds, including:
+
+- Google News
+- BBC News
+- TechCrunch
+- The Verge
+- Hacker News
+
+Article content availability depends on the respective publisher and its access policies.
+
+## Example Queries
+
+- What are the latest developments in Generative AI?
+- Summarize today's major technology news.
+- What are the recent developments in the semiconductor industry?
+- Compare recent AI announcements from major technology companies.
+- Provide a summary of recent cybersecurity developments.
+
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check API availability |
+| POST | `/news/fetch` | Fetch and index news by topic |
+| GET | `/news` | Retrieve collected articles |
+| GET | `/news/trending` | Retrieve ranked articles |
+| POST | `/news/summarize` | Generate article summaries and digests |
+| POST | `/chat` | Query the research assistant |
+
+## Installation
+
+### Prerequisites
+
+- Python 3.11+
+- Git
+- Groq API Key
+
+### Clone the Repository
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+git clone https://github.com/adityam2003/Agentic-AI-News-Aggregator.git
+
+cd Agentic-AI-News-Aggregator
 ```
 
-Replace `python3.12` with your installed Python 3.11+ executable as needed. Create a file named `.env` in the repository root and add your [Groq API key](https://console.groq.com/keys) for research and summarization.
+### Create a Virtual Environment
 
-```dotenv
+```bash
+python3 -m venv .venv
+
+source .venv/bin/activate
+```
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Configure Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
 GROQ_API_KEY=your_groq_api_key_here
 ```
 
-The default model, `qwen/qwen3.8-27b`, is listed in the [Groq Free Plan limits](https://console.groq.com/docs/rate-limits). Set `GROQ_MODEL` to a tool-capable Groq model available to your account if needed. News collection, local indexing, and analytics can run without a Groq key.
+You can obtain a Groq API key from the [Groq Console](https://console.groq.com/keys).
 
-| Environment variable | Default | Purpose |
-| --- | --- | --- |
-| `GROQ_API_KEY` | Empty | Groq credentials for AI endpoints |
-| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Tool-capable model used by LangChain |
-| `CHROMA_PATH` | `.chroma` | Directory for the local persistent index |
-| `NEWS_API_URL` | `http://127.0.0.1:8000` | Backend base URL used by Streamlit |
+Never commit API keys or environment files to version control.
 
-Run both commands from the repository root in separate terminals with the virtual environment active.
+### Run the Backend
 
 ```bash
 python -m uvicorn news_assistant.api:app --host 127.0.0.1 --port 8000
 ```
 
+### Run the Frontend
+
+Open a separate terminal, activate the virtual environment, and run:
+
 ```bash
 python -m streamlit run streamlit_app.py --server.address 127.0.0.1
 ```
 
-Open [Streamlit](http://127.0.0.1:8501) or [Swagger UI](http://127.0.0.1:8000/docs). Keep the backend on a single worker with one local Chroma data directory.
+### Access the Application
 
-## Using the application
+| Service | URL |
+|---|---|
+| Streamlit Dashboard | http://127.0.0.1:8501 |
+| FastAPI Backend | http://127.0.0.1:8000 |
+| Swagger API Documentation | http://127.0.0.1:8000/docs |
 
-1. In **News dashboard**, fetch a topic such as **semiconductor manufacturing**. Expand your reading by following the publisher links.
-2. Select one article for a summary or several articles for a digest. The result includes key points and links for the cited sources.
-3. In **Research assistant**, ask a question such as “What are the latest developments in semiconductor manufacturing?” Use **Fetch fresh news** to force a refresh. The topic and publisher filters restrict retrieval.
-4. Open **Analytics** to see publication activity and publisher counts for up to 100 indexed articles.
+## Future Enhancements
 
-The collector queries Google News and scans BBC Technology, TechCrunch, The Verge, and Hacker News RSS. Publisher access varies. When extraction fails or a Google News link stays an opaque Google News redirect, the title and available RSS description are used. The interface labels the evidence type. Research excerpts and summary inputs are sent to Groq. Source numbers resolve to stored links, and readers can follow those links to verify individual claims.
+- Automated periodic news ingestion.
+- Personalized news recommendations.
+- Hybrid semantic and keyword search.
+- News sentiment analysis.
+- Historical news trend visualization.
+- RAG evaluation and retrieval optimization.
+- Docker-based deployment.
 
-## REST API
+## Limitations
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/health` | Check API availability |
-| POST | `/news/fetch` | Fetch and index news using `topic` and optional `limit` |
-| GET | `/news` | Browse indexed articles with optional `topic`, `source`, `since`, and `limit` |
-| GET | `/news/trending` | Rank indexed articles by `topic` and `limit` |
-| POST | `/news/summarize` | Summarize one to eight `article_ids` with optional topic focus |
-| POST | `/chat` | Research a `question` with optional `topic`, `source`, `since`, and `fresh` |
+- News availability depends on external RSS feeds.
+- Some publishers provide limited article content.
+- LLM-generated responses may contain inaccuracies.
+- Generated information should be verified against original sources.
 
-The `since` filter accepts a timezone-aware ISO 8601 timestamp. Topic filters match the topic under which an article was indexed, case-insensitively. Publisher filters match the stored publisher name, also case-insensitively.
+## Project Objectives
 
-```bash
-curl -fsS http://127.0.0.1:8000/news/fetch \
-  -H 'Content-Type: application/json' \
-  -d '{"topic":"semiconductor manufacturing","limit":5}'
+This project explores the practical application of:
 
-curl -fsS http://127.0.0.1:8000/chat \
-  -H 'Content-Type: application/json' \
-  -d '{"question":"What are the latest developments in semiconductor manufacturing?"}'
-```
+- Generative AI and Large Language Models
+- Agentic AI and intelligent tool calling
+- Retrieval-Augmented Generation
+- Semantic search and vector databases
+- Multi-step AI workflow orchestration
+- Backend API development
 
-## Tests and verification
+## Note
 
-```bash
-python -m pytest -q
-```
-
-The suite exercises RSS parsing, article extraction and fallback, ranking, persistent Chroma indexing, metadata filters, REST validation, graph routing, citation checks, and the Streamlit pages. Tests supply fixture RSS and model responses, so they run without API credentials or model downloads.
-
-Live verification on Apple Silicon used semiconductor manufacturing and SpaceX launch queries. It checked RSS ranking and repeat fetches, Groq summaries and tool calls, cited answers on both research routes, and Chroma retrieval after a backend restart. A separate check exercised Groq summarization on extracted BBC full text. Streamlit's testing interface drove the dashboard and research forms over HTTP against the live FastAPI server and checked both rendered analytics charts.
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the ranking formula, research workflow, and module responsibilities.
+Developed as an independent project exploring Agentic AI, Retrieval-Augmented Generation, and intelligent information retrieval systems.
